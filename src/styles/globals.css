@@ -1,0 +1,232 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens.
+ *
+ * Colours are declared as space-separated RGB channels so Tailwind can apply its
+ * own alpha through `rgb(var(--token) / <alpha-value>)`. Themes swap the
+ * variables; no component ever needs a `dark:` variant for colour.
+ *
+ * The PDF stage keeps a dark, slightly desaturated background in BOTH themes.
+ * A white page needs a darker surround to read as a physical sheet, and every
+ * serious PDF viewer does the same - a light-grey stage makes the page edges
+ * disappear and hurts contrast judgement while editing.
+ */
+
+@layer base {
+  :root {
+    --c-canvas: 248 250 252;
+    --c-surface: 255 255 255;
+    --c-surface-raised: 255 255 255;
+    --c-surface-sunken: 241 245 249;
+    --c-surface-overlay: 255 255 255;
+
+    --c-stage: 39 42 55;
+    --c-stage-edge: 24 26 35;
+
+    --c-border: 226 232 240;
+    --c-border-strong: 203 213 225;
+    --c-border-subtle: 241 245 249;
+
+    --c-text: 15 23 42;
+    --c-text-muted: 71 85 105;
+    --c-text-faint: 148 163 184;
+    --c-text-inverted: 248 250 252;
+
+    --c-accent: 37 99 235;
+    --c-accent-hover: 29 78 216;
+    --c-accent-soft: 219 234 254;
+    --c-accent-contrast: 255 255 255;
+
+    --c-danger: 220 38 38;
+    --c-danger-soft: 254 226 226;
+    --c-warn: 217 119 6;
+    --c-warn-soft: 254 243 199;
+    --c-success: 22 163 74;
+    --c-success-soft: 220 252 231;
+
+    --c-selection: 37 99 235;
+
+    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
+
+    color-scheme: light;
+  }
+
+  .dark {
+    --c-canvas: 15 18 26;
+    --c-surface: 22 26 37;
+    --c-surface-raised: 30 35 48;
+    --c-surface-sunken: 15 18 26;
+    --c-surface-overlay: 30 35 48;
+
+    --c-stage: 18 20 28;
+    --c-stage-edge: 10 12 18;
+
+    --c-border: 45 52 70;
+    --c-border-strong: 66 75 98;
+    --c-border-subtle: 33 39 54;
+
+    --c-text: 226 232 240;
+    --c-text-muted: 148 163 184;
+    --c-text-faint: 100 116 139;
+    --c-text-inverted: 15 23 42;
+
+    --c-accent: 96 165 250;
+    --c-accent-hover: 147 197 253;
+    --c-accent-soft: 30 58 138;
+    --c-accent-contrast: 8 12 20;
+
+    --c-danger: 248 113 113;
+    --c-danger-soft: 69 26 26;
+    --c-warn: 251 191 36;
+    --c-warn-soft: 69 47 12;
+    --c-success: 74 222 128;
+    --c-success-soft: 20 60 36;
+
+    --c-selection: 96 165 250;
+
+    color-scheme: dark;
+  }
+
+  * {
+    border-color: rgb(var(--c-border));
+  }
+
+  html {
+    /* The editor manages its own scrolling regions; a bouncing document scroll
+       on top of that makes pinch-zoom feel unpredictable on Android. */
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: rgb(var(--c-canvas));
+    color: rgb(var(--c-text));
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* A visible, consistent focus ring. Never removed - only restyled. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-accent));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background-color: rgb(var(--c-accent) / 0.25);
+  }
+
+  /* Respect the OS setting. Transitions become instant rather than merely
+     faster, because a shortened animation is still motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Users who force reduced motion through the app settings get the same. */
+  [data-reduced-motion='true'] *,
+  [data-reduced-motion='true'] *::before,
+  [data-reduced-motion='true'] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  /* Scrollbars that do not fight the theme. */
+  .scrollbar-slim {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--c-border-strong)) transparent;
+  }
+  .scrollbar-slim::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .scrollbar-slim::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-slim::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--c-border-strong));
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  .scrollbar-slim::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--c-text-faint));
+    background-clip: content-box;
+  }
+
+  /* Screen-reader-only, but focusable (used by the skip link). */
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* The checkerboard behind transparent assets in the signature preview. */
+  .checkerboard {
+    background-image:
+      linear-gradient(45deg, rgb(var(--c-border-subtle)) 25%, transparent 25%),
+      linear-gradient(-45deg, rgb(var(--c-border-subtle)) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgb(var(--c-border-subtle)) 75%),
+      linear-gradient(-45deg, transparent 75%, rgb(var(--c-border-subtle)) 75%);
+    background-size: 16px 16px;
+    background-position:
+      0 0,
+      0 8px,
+      8px -8px,
+      -8px 0px;
+  }
+
+  /* Optional alignment grid over a page. */
+  .page-grid {
+    background-image:
+      linear-gradient(to right, rgb(var(--c-accent) / 0.18) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--c-accent) / 0.18) 1px, transparent 1px);
+  }
+}
+
+@layer utilities {
+  /* Touch targets. Android and WCAG 2.5.5 both want ~44px. */
+  .touch-target {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  /* Stops the browser hijacking pan/zoom inside the drawing surface. */
+  .touch-none-safe {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .drag-none {
+    -webkit-user-drag: none;
+    user-drag: none;
+  }
+
+  /* Respects the notch/gesture bar on Android and iOS. */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+}

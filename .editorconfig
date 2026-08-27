@@ -1,0 +1,25 @@
+; The house style, in the one form every editor reads without a plugin.
+; LF everywhere matters more than usual here: scripts/check-source-bytes.mjs
+; inspects raw bytes, and a Windows checkout that rewrites line endings would
+; otherwise make its output differ between machines.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+max_line_length = 100
+
+[*.md]
+; Two trailing spaces are a hard line break in Markdown.
+trim_trailing_whitespace = false
+
+[*.{bat,cmd,ps1}]
+; Windows shells are the one place CRLF is required rather than tolerated.
+end_of_line = crlf
+
+[{*.gradle,gradle.properties,gradle-wrapper.properties}]
+indent_size = 4

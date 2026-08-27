@@ -1,0 +1,46 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Etc/UTC
+    labels:
+      - dependencies
+    commit-message:
+      prefix: 'chore(deps)'
+    # The PDF stack is the risky part of this tree and it is reviewed by hand;
+    # everything else is routine. Collapsing the routine part into a single
+    # weekly PR means one CI run and one diff to read instead of a dozen.
+    groups:
+      npm-minor-and-patch:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    # Majors stay ungrouped and arrive as individual PRs, which is what a
+    # breaking change deserves. Three at a time is enough to keep the queue
+    # honest without burying it.
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Etc/UTC
+    labels:
+      - dependencies
+      - ci
+    commit-message:
+      prefix: 'chore(ci)'
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+    open-pull-requests-limit: 2

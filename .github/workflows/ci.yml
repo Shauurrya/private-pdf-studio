@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Nothing in this workflow writes to the repository, publishes a package or
+# talks to a third party. The app has no backend and no telemetry, so CI has no
+# reason to hold a token that can do more than read the checkout.
+permissions:
+  contents: read
+
+# A newer push to the same ref makes the older run's answer irrelevant.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, types, tests, build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # public/pdfjs/ is gitignored and generated. npm's lifecycle hooks cover
+      # some entry points but not the ones this job uses: `prebuild` fires for
+      # `npm run build` and `pretest` fires for `npm test`, but this job runs
+      # `npm run test:coverage`, for which npm looks up `pretest:coverage` - a
+      # script that does not exist. Without this step the pdf.js worker, cmaps
+      # and standard fonts are absent while the loader and renderer tests run.
+      # The script is idempotent, so the later `prebuild` re-run costs nothing.
+      - name: Stage generated pdf.js assets
+        run: node scripts/copy-pdf-worker.mjs
+
+      - name: Check for stray control bytes in source
+        run: node scripts/check-source-bytes.mjs
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test with coverage
+        run: npm run test:coverage
+
+      # Coverage is most useful on the runs that failed, so this is not gated on
+      # the test step succeeding.
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Build
+        run: npm run build
