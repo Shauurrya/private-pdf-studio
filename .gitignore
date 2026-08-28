@@ -43,3 +43,7 @@ Thumbs.db
 
 # vercel
 .vercel
+
+# distribution & release archives
+*.zip
+dist/

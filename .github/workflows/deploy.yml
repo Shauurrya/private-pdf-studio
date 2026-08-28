@@ -1,0 +1,184 @@
+name: Deploy & Release
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  # Build static export for Windows distribution
+  build-static:
+    name: Build Static Export
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Copy PDF.js assets
+        run: node scripts/copy-pdf-worker.mjs
+
+      - name: Build static export
+        run: npm run export:static
+
+      - name: Create Windows ZIP
+        run: |
+          cd out
+          zip -r ../private-pdf-studio-windows.zip .
+          cd ..
+        shell: bash
+
+      - name: Upload static export artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-export
+          path: private-pdf-studio-windows.zip
+          retention-days: 30
+
+  # Build Android APK
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Copy PDF.js assets
+        run: node scripts/copy-pdf-worker.mjs
+
+      - name: Build Android
+        run: npm run android:release
+
+      - name: Find APK
+        id: find_apk
+        run: |
+          APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -1)
+          if [ -z "$APK" ]; then
+            echo "APK not found"
+            exit 1
+          fi
+          cp "$APK" ./private-pdf-studio-android.apk
+          echo "apk_path=$APK" >> $GITHUB_OUTPUT
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: private-pdf-studio-android.apk
+          retention-days: 30
+
+  # Create release when tagged
+  create-release:
+    name: Create GitHub Release
+    needs: [build-static, build-android]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Download static export
+        uses: actions/download-artifact@v4
+        with:
+          name: static-export
+
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            private-pdf-studio-windows.zip
+            private-pdf-studio-android.apk
+          body_path: RELEASE_NOTES.md
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Deploy to Vercel
+  deploy-vercel:
+    name: Deploy to Vercel
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Deploy to Vercel
+        uses: vercel/action@v4
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          production: true
+
+  # Update README with latest release info
+  update-readme:
+    name: Update README
+    needs: create-release
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Update download links in README
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/v}
+          sed -i "s|latest-version|$VERSION|g" README.md
+          sed -i "s|releases/download/.*private-pdf-studio-windows|releases/download/v$VERSION/private-pdf-studio-windows|g" README.md
+          sed -i "s|releases/download/.*private-pdf-studio-android|releases/download/v$VERSION/private-pdf-studio-android|g" README.md
+
+      - name: Commit and push
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add README.md
+          git commit -m "docs: update download links for v${GITHUB_REF#refs/tags/v}"
+          git push
+
+      - name: Update GH Pages
+        run: |
+          mkdir -p docs
+          cp README.md docs/index.md
+          cp INSTALLATION.md docs/installation.md
+          cp CONTRIBUTING.md docs/contributing.md
+          cp SECURITY.md docs/security.md

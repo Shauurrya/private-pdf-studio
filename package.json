@@ -22,7 +22,7 @@
     "test:coverage": "vitest run --coverage",
     "bench": "vitest bench --run",
     "audit:deps": "npm audit --omit=dev",
-    "export:static": "NEXT_OUTPUT=export next build",
+    "export:static": "node scripts/export-static.mjs",
     "cap:sync": "npm run export:static && npx cap sync android",
     "cap:open": "npx cap open android",
     "android:debug": "npm run cap:sync && cd android && ./gradlew assembleDebug",
