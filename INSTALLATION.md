@@ -36,7 +36,7 @@ Simply visit the hosted version in your browser:
 4. The app will be installed as a desktop application
 
 ### Option B: Download and Extract
-1. Download `private-pdf-studio-windows.zip` from [GitHub Releases](https://github.com/yourusername/private-pdf-studio/releases)
+1. Download `private-pdf-studio-windows.zip` from [GitHub Releases](https://github.com/Shauurrya/private-pdf-studio/releases)
 2. Extract the ZIP file to your desired location
 3. Open the extracted folder
 4. Double-click `index.html` to open in your default browser
@@ -64,7 +64,7 @@ Then open `http://localhost:8000` in your browser.
 ## 📱 Android Installation
 
 ### Direct APK Installation
-1. Download `private-pdf-studio-android.apk` from [GitHub Releases](https://github.com/yourusername/private-pdf-studio/releases)
+1. Download `private-pdf-studio-android.apk` from [GitHub Releases](https://github.com/Shauurrya/private-pdf-studio/releases)
 2. Transfer the APK file to your Android device
 3. On your Android device:
    - Go to **Settings** → **Security**
@@ -74,7 +74,7 @@ Then open `http://localhost:8000` in your browser.
 4. Open the app from your app drawer
 
 ### Via Google Play Store
-Coming soon! [Follow releases](https://github.com/yourusername/private-pdf-studio/releases) for updates.
+Coming soon! [Follow releases](https://github.com/Shauurrya/private-pdf-studio/releases) for updates.
 
 **System Requirements:**
 - Android 8.0 (API level 26) or higher
@@ -99,7 +99,7 @@ The app requests:
 ### Setup
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/private-pdf-studio.git
+git clone https://github.com/Shauurrya/private-pdf-studio.git
 cd private-pdf-studio
 
 # Install dependencies
@@ -192,8 +192,8 @@ After installation, here's what you can do:
 
 ## 📞 Need Help?
 
-- **Bug Report**: [GitHub Issues](https://github.com/yourusername/private-pdf-studio/issues)
-- **Feature Request**: [GitHub Discussions](https://github.com/yourusername/private-pdf-studio/discussions)
+- **Bug Report**: [GitHub Issues](https://github.com/Shauurrya/private-pdf-studio/issues)
+- **Feature Request**: [GitHub Discussions](https://github.com/Shauurrya/private-pdf-studio/discussions)
 - **Documentation**: [README.md](./README.md)
 
 ---

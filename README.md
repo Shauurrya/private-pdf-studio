@@ -8,6 +8,12 @@ sign, fill forms, watermark and permanently redact — with no server, no accoun
 The privacy claim is architectural rather than a policy: there is no backend to send a document to.
 The application is a set of static files. Everything from parsing to export happens in the tab.
 
+
+> **🌐 Web App:** [https://private-pdf-studio.vercel.app](https://private-pdf-studio.vercel.app)  
+> **🪟 Windows Download:** [private-pdf-studio-windows.zip](https://github.com/Shauurrya/private-pdf-studio/releases/download/v1.0.0/private-pdf-studio-windows.zip)  
+> **📱 Android Download:** [private-pdf-studio-android.apk](https://github.com/Shauurrya/private-pdf-studio/releases/download/v1.0.0/private-pdf-studio-android.apk)  
+> **📦 Latest Release:** [GitHub Release v1.0.0](https://github.com/Shauurrya/private-pdf-studio/releases/tag/v1.0.0)
+
 ---
 
 ## Contents
