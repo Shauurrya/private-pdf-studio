@@ -98,11 +98,11 @@ This is the first official release of Private PDF Studio! A production-quality P
 
 ### 🪟 Windows
 - **Option A:** Use PWA installation (click Install in browser)
-- **Option B:** Download [private-pdf-studio-windows.zip](https://github.com/yourusername/private-pdf-studio/releases/download/v1.0.0/private-pdf-studio-windows.zip)
+- **Option B:** Download [private-pdf-studio-windows.zip](https://github.com/Shauurrya/private-pdf-studio/releases/download/v1.0.0/private-pdf-studio-windows.zip)
   - Extract and open `index.html` in your browser
 
 ### 📱 Android
-- Download [private-pdf-studio-android.apk](https://github.com/yourusername/private-pdf-studio/releases/download/v1.0.0/private-pdf-studio-android.apk)
+- Download [private-pdf-studio-android.apk](https://github.com/Shauurrya/private-pdf-studio/releases/download/v1.0.0/private-pdf-studio-android.apk)
 - Enable "Unknown Sources" in Settings
 - Install the APK
 
@@ -181,7 +181,7 @@ MIT License - See [LICENSE](./LICENSE) for details
 ## 🔗 Links
 
 - **Website:** [private-pdf-studio.vercel.app](https://private-pdf-studio.vercel.app)
-- **GitHub:** [github.com/yourusername/private-pdf-studio](https://github.com/yourusername/private-pdf-studio)
+- **GitHub:** [github.com/Shauurrya/private-pdf-studio](https://github.com/Shauurrya/private-pdf-studio)
 - **Installation:** [INSTALLATION.md](./INSTALLATION.md)
 - **Security:** [SECURITY.md](./SECURITY.md)
 - **Contributing:** [CONTRIBUTING.md](./CONTRIBUTING.md)
@@ -192,8 +192,8 @@ MIT License - See [LICENSE](./LICENSE) for details
 ## 📢 Feedback
 
 Have suggestions or found a bug? Please:
-- **Report bugs:** [GitHub Issues](https://github.com/yourusername/private-pdf-studio/issues)
-- **Request features:** [GitHub Discussions](https://github.com/yourusername/private-pdf-studio/discussions)
+- **Report bugs:** [GitHub Issues](https://github.com/Shauurrya/private-pdf-studio/issues)
+- **Request features:** [GitHub Discussions](https://github.com/Shauurrya/private-pdf-studio/discussions)
 - **General feedback:** Open an issue with the `question` label
 
 ---
